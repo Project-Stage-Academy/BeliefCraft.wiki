@@ -330,7 +330,7 @@ triggers = [
 
 ---
 
-## 4. 🔧 Technology Stack Summary
+## 4. Technology Stack Summary
 
 | Component | Technology | Rationale |
 |-----------|-----------|-----------|
