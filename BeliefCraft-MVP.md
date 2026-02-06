@@ -130,6 +130,42 @@ POST /api/v1/ingest/pdf (admin only)
 GET  /api/v1/health/index-stats
 ```
 
+#### During RAG Ingestion:
+- **Detect** code blocks in Julia syntax (marked as `julia` or within algorithm pseudocode)
+- **Translate** Julia code to idiomatic Python equivalents
+- **Store both versions**:
+  - Original Julia code (for reference/validation)
+  - Translated Python code (for agent responses)
+- **Preserve**:
+  - Algorithm logic and structure
+  - Variable names (adapt to Python naming conventions: snake_case)
+  - Comments and documentation
+  - Mathematical operations semantics
+
+**Common Translation Patterns:**
+
+| Julia | Python Equivalent |
+|-------|------------------|
+| `function name(x)` | `def name(x):` |
+| `end` | (indentation) |
+| `1:n` (range) | `range(1, n+1)` |
+| `push!(array, x)` | `array.append(x)` |
+| `rand()` | `random.random()` |
+| `@assert condition` | `assert condition` |
+| `broadcast(f, A)` | `np.vectorize(f)(A)` |
+| `A .* B` | `A * B` (NumPy element-wise) |
+
+**Metadata Extension:**
+Add to chunk metadata:
+```json
+{
+  "code_language_original": "julia",
+  "code_language_translated": "python",
+  "translation_method": "llm" | "manual" | "hybrid",
+  "translation_validated": true | false
+}
+```
+
 **Tech Stack:**
 - **Vector DB:** Qdrant
 - **Metadata DB:** PostgreSQL
